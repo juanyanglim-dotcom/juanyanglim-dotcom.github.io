@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Osome GitHub Workflows</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --accent: #238636;
+      --accent-hover: #2ea043;
+      --text: #c9d1d9;
+      --text-muted: #8b949e;
+      --text-heading: #f0f6fc;
+      --tag-bg: #21262d;
+      --tag-border: #30363d;
+      --code-bg: #1f2428;
+      --link: #58a6ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header svg { color: var(--text-heading); }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-heading);
+    }
+
+    header span {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #161b22 0%, #0d1117 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 32px;
+      text-align: center;
+    }
+
+    .hero h2 {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-heading);
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 16px;
+      max-width: 600px;
+      margin: 0 auto 24px;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .stat { text-align: center; }
+
+    .stat .number {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent-hover);
+    }
+
+    .stat .label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+    }
+
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 12px 16px;
+      font-size: 14px;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    nav a:hover {
+      color: var(--text-heading);
+      border-bottom-color: var(--accent-hover);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-heading);
+      margin-bottom: 8px;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .section { margin-bottom: 48px; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      transition: border-color 0.2s, transform 0.1s;
+    }
+
+    .card:hover {
+      border-color: #58a6ff44;
+      transform: translateY(-1px);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .card-icon { font-size: 20px; line-height: 1; margin-top: 2px; }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-heading);
+      font-family: 'SFMono-Regular', Consolas, monospace;
+    }
+
+    .card-desc {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .card-desc code {
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 12px;
+      color: #e3b341;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      background: var(--tag-bg);
+      border: 1px solid var(--tag-border);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .tag.trigger { border-color: #1f6feb; color: #58a6ff; background: #1f6feb22; }
+    .tag.runtime { border-color: #3fb950; color: #3fb950; background: #3fb95022; }
+    .tag.composite { border-color: #d29922; color: #e3b341; background: #d2992222; }
+
+    .card-code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 11px;
+      color: #79c0ff;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 40px 0;
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .workflow-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .workflow-table th {
+      text-align: left;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+
+    .workflow-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: top;
+    }
+
+    .workflow-table tr:last-child td { border-bottom: none; }
+    .workflow-table tr:hover td { background: #1c2128; }
+
+    .workflow-table .name {
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      color: var(--link);
+      font-weight: 600;
+    }
+
+    .trigger-badge {
+      display: inline-block;
+      background: #1f6feb22;
+      border: 1px solid #1f6feb;
+      color: #58a6ff;
+      border-radius: 4px;
+      padding: 1px 8px;
+      font-size: 11px;
+      white-space: nowrap;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+    }
+
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 24px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    footer a { color: var(--link); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <svg height="24" viewBox="0 0 16 16" width="24" fill="currentColor">
+    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38
+      0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01
+      1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95
+      0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68
+      0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15
+      0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013
+      8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+  </svg>
+  <h1>OsomePteLtd</h1>
+  <span>/</span>
+  <span>GitHub Actions &amp; Workflows</span>
+</header>
+
+<div class="hero">
+  <h2>GitHub Actions Reference</h2>
+  <p>A complete reference for all shared GitHub Actions and workflow templates used across the Osome engineering org.</p>
+  <div class="stats">
+    <div class="stat">
+      <div class="number">20</div>
+      <div class="label">Action Packages</div>
+    </div>
+    <div class="stat">
+      <div class="number">5</div>
+      <div class="label">Org Workflows</div>
+    </div>
+    <div class="stat">
+      <div class="number">2</div>
+      <div class="label">Shared Templates</div>
+    </div>
+    <div class="stat">
+      <div class="number">~170</div>
+      <div class="label">Repos in Org</div>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <a href="#org-workflows">Org Workflows</a>
+  <a href="#templates">Shared Templates</a>
+  <a href="#version">Version Management</a>
+  <a href="#testing">Testing &amp; Quality</a>
+  <a href="#security">Security</a>
+  <a href="#infra">Infrastructure</a>
+  <a href="#i18n">Localisation</a>
+  <a href="#deployment">Environments</a>
+</nav>
+
+<div class="container">
+
+  <!-- ORG WORKFLOWS -->
+  <div class="section" id="org-workflows">
+    <div class="section-title">Org-level Workflows &nbsp;<small style="font-size:13px;color:var(--text-muted);font-weight:400;">OsomePteLtd/.github</small></div>
+    <div class="section-desc">Workflows that run within the .github repo itself to manage the organisation.</div>
+    <div class="table-wrap">
+      <table class="workflow-table">
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Trigger</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="name">bat-signal.yml</td>
+            <td><span class="trigger-badge">pull_request: opened</span></td>
+            <td>Auto-requests review from the <code style="background:#1f2428;padding:1px 5px;border-radius:3px;font-size:12px;color:#e3b341;">accounting</code> team when a PR is opened by an accounting team member.</td>
+          </tr>
+          <tr>
+            <td class="name">branch-protection.yml</td>
+            <td><span class="trigger-badge">workflow_dispatch</span></td>
+            <td>Sets branch protection rules on a repo: requires 1 review, linear history, no force pushes, no deletions.</td>
+          </tr>
+          <tr>
+            <td class="name">install.yml</td>
+            <td><span class="trigger-badge">workflow_dispatch</span></td>
+            <td>Installs a shared workflow template into any target repo by copying the file and opening a PR automatically.</td>
+          </tr>
+          <tr>
+            <td class="name">issue-labels.yml</td>
+            <td><span class="trigger-badge">workflow_dispatch</span></td>
+            <td>Creates colour-coded issue labels (deployed to stage, test-1 through test-9) in a target repo.</td>
+          </tr>
+          <tr>
+            <td class="name">migrate-workflows.yml</td>
+            <td><span class="trigger-badge">workflow_dispatch</span></td>
+            <td>Runs regex find-and-replace across all workflow files in every org repo and opens a PR per repo with the changes. Used for bulk workflow migrations.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- SHARED TEMPLATES -->
+  <div class="section" id="templates">
+    <div class="section-title">Shared Workflow Templates</div>
+    <div class="section-desc">Reusable templates installed into repos via the install.yml workflow above.</div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F500;</div>
+          <div class="card-title">bump-version-on-merge</div>
+        </div>
+        <div class="card-desc">Bumps npm minor version automatically on every push to <code>master</code>, skipping <code>package.json</code>-only changes and bot-triggered pushes.</div>
+        <div class="card-tags">
+          <span class="tag trigger">push: master</span>
+          <span class="tag runtime">node16</span>
+        </div>
+        <div class="card-code">uses: osomepteltd/actions/packages/bump-version@master</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F4E1;</div>
+          <div class="card-title">bump-version-on-dispatch</div>
+        </div>
+        <div class="card-desc">Bumps npm version when triggered by a <code>repository_dispatch</code> event of type <code>deploy</code>. Useful for external pipelines triggering version bumps.</div>
+        <div class="card-tags">
+          <span class="tag trigger">repository_dispatch: deploy</span>
+          <span class="tag runtime">node16</span>
+        </div>
+        <div class="card-code">uses: osomepteltd/actions/packages/bump-version@master</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- VERSION MANAGEMENT -->
+  <div class="section" id="version">
+    <div class="section-title">Version Management</div>
+    <div class="section-desc">Actions for bumping, tagging and tracking package versions across repos.</div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x2B06;&#xFE0F;</div>
+          <div class="card-title">bump-version</div>
+        </div>
+        <div class="card-desc">Bumps npm package version (default: minor), commits the change, creates a git tag, and pushes to origin. Supports configurable working directory and semver type.</div>
+        <div class="card-tags">
+          <span class="tag runtime">node16</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/bump-version@master</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F4E6;</div>
+          <div class="card-title">bump-packages</div>
+        </div>
+        <div class="card-desc">Checks all <code>@osome/*</code> and <code>@osomepteltd/*</code> internal packages, updates any that are outdated, and opens a PR with auto-merge enabled.</div>
+        <div class="card-tags">
+          <span class="tag composite">composite</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/bump-packages@master</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F50D;</div>
+          <div class="card-title">check-last-version</div>
+        </div>
+        <div class="card-desc">Compares the currently deployed tag with the latest tag on <code>main</code>. Outputs <code>deploy=true</code> if the main branch has a fresher version available.</div>
+        <div class="card-tags">
+          <span class="tag composite">composite</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/check-last-version@master</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F916;</div>
+          <div class="card-title">dependabot-combine</div>
+        </div>
+        <div class="card-desc">When Dependabot bumps the primary SDK, also updates all other <code>@osomepteltd/*-sdk</code> dependencies in one go and pushes to the same Dependabot branch.</div>
+        <div class="card-tags">
+          <span class="tag composite">composite</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/dependabot-combine@master</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- TESTING -->
+  <div class="section" id="testing">
+    <div class="section-title">Testing &amp; Quality</div>
+    <div class="section-desc">Actions for reporting test results, coverage thresholds, and E2E failures.</div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F4CA;</div>
+          <div class="card-title">jest-coverage</div>
+        </div>
+        <div class="card-desc">Merges Jest coverage reports using Istanbul and validates them against thresholds in <code>jest.config.js</code>. Fails CI if any threshold is not met.</div>
+        <div class="card-tags">
+          <span class="tag runtime">node16</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/jest-coverage@master</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F41B;</div>
+          <div class="card-title">jest-to-sentry</div>
+        </div>
+        <div class="card-desc">Reads a Jest JSON output file, finds all failed tests, and sends each failure as a Sentry error event with full failure messages as breadcrumbs.</div>
+        <div class="card-tags">
+          <span class="tag runtime">node20</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/jest-to-sentry@master</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F3AD;</div>
+          <div class="card-title">playwright-to-sentry</div>
+        </div>
+        <div class="card-desc">Parses a Playwright JSON report, finds failed specs, and sends each as a Sentry error with error message, stack trace, and test details as breadcrumbs.</div>
+        <div class="card-tags">
+          <span class="tag runtime">node20</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/playwright-to-sentry@master</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F310;</div>
+          <div class="card-title">e2e-websome</div>
+        </div>
+        <div class="card-desc">Checks out the <code>websome</code> repo, installs Playwright with caching, configures Qase test run metadata, and executes stable E2E tests against the target environment.</div>
+        <div class="card-tags">
+          <span class="tag composite">composite</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/e2e-websome@master</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F6A6;</div>
+          <div class="card-title">sentry-issue-limiter</div>
+        </div>
+        <div class="card-desc">Queries the Sentry API for unresolved issues in a project within a given period. Fails CI if the count exceeds the configured threshold.</div>
+        <div class="card-tags">
+          <span class="tag runtime">node20</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/sentry-issue-limiter@master</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F6AB;</div>
+          <div class="card-title">fail-on-code-and-migrations</div>
+        </div>
+        <div class="card-desc">Prevents PRs that contain both application code changes (<code>src/</code>) and database migration changes (<code>db/migrations/</code>), enforcing separate PRs policy.</div>
+        <div class="card-tags">
+          <span class="tag composite">composite</span>
+          <span class="tag trigger">pull_request</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/fail-on-code-and-migrations@master</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- SECURITY -->
+  <div class="section" id="security">
+    <div class="section-title">Security</div>
+    <div class="section-desc">Actions for scanning vulnerabilities and validating security configurations.</div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F6E1;&#xFE0F;</div>
+          <div class="card-title">check-iam-wildcards</div>
+        </div>
+        <div class="card-desc">Scans <code>serverless.yml</code> or <code>security.serverless.ts</code> for IAM role statements using <code>*</code> in Resources. Fails if wildcards are found (except PutMetricData).</div>
+        <div class="card-tags">
+          <span class="tag composite">composite</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/check-iam-wildcards@master</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F52C;</div>
+          <div class="card-title">import-semgrep-report</div>
+        </div>
+        <div class="card-desc">Runs Semgrep with the <code>nodejsscan</code> ruleset, then imports the JSON report into DefectDojo for vulnerability tracking and management.</div>
+        <div class="card-tags">
+          <span class="tag composite">composite</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/import-semgrep-report@master</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F9EC;</div>
+          <div class="card-title">dependency-track-check</div>
+        </div>
+        <div class="card-desc">Generates a CycloneDX Software Bill of Materials (BOM) using <code>cdxgen</code> and uploads it to OWASP Dependency Track to identify known vulnerabilities.</div>
+        <div class="card-tags">
+          <span class="tag composite">composite</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/dependency-track-check@master</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- INFRASTRUCTURE -->
+  <div class="section" id="infra">
+    <div class="section-title">Infrastructure &amp; Automation</div>
+    <div class="section-desc">Actions for managing deployments, org repos, and CI pipeline control.</div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F5FA;&#xFE0F;</div>
+          <div class="card-title">get-deployment-stages</div>
+        </div>
+        <div class="card-desc">Resolves which environments to deploy to based on the GitHub event type: pull_request, push, repository_dispatch, workflow_dispatch, or merge_group.</div>
+        <div class="card-tags">
+          <span class="tag runtime">node16</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/get-deployment-stages@master</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F30D;</div>
+          <div class="card-title">get-e2e-stages</div>
+        </div>
+        <div class="card-desc">Returns E2E test URLs for a given environment. Supports stage, test-1/2/3, and per-repo transient environments for the <code>websome</code> and <code>agent</code> repos.</div>
+        <div class="card-tags">
+          <span class="tag runtime">node16</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/get-e2e-stages@master</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F501;</div>
+          <div class="card-title">for-each-repo</div>
+        </div>
+        <div class="card-desc">Fetches the complete list of all repositories in the OsomePteLtd org and outputs them as a JSON array, ready for use in matrix strategies.</div>
+        <div class="card-tags">
+          <span class="tag runtime">node16</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/for-each-repo@master</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x26D4;</div>
+          <div class="card-title">cancel-when-already-running</div>
+        </div>
+        <div class="card-desc">Checks if a Deploy workflow is already in-progress for the same environment. If so, cancels the current run to prevent concurrent deployments.</div>
+        <div class="card-tags">
+          <span class="tag composite">composite</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/cancel-when-already-running@master</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F4DD;</div>
+          <div class="card-title">changelog</div>
+        </div>
+        <div class="card-desc">Builds a Jira-linked changelog from commits since the last successful deployment. Groups by issue type, resolves Slack users by email, and posts a formatted message to Slack.</div>
+        <div class="card-tags">
+          <span class="tag runtime">node16</span>
+          <span class="tag trigger">deployment</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/changelog@master</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x1F4C4;</div>
+          <div class="card-title">update-spec</div>
+        </div>
+        <div class="card-desc">Runs <code>npm ci</code> and <code>npm run build</code> to validate and regenerate TypeScript SDK types from OpenAPI specs, then commits and pushes the updated types.</div>
+        <div class="card-tags">
+          <span class="tag runtime">node16</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/update-spec@master</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- I18N -->
+  <div class="section" id="i18n">
+    <div class="section-title">Localisation</div>
+    <div class="section-desc">Actions for managing translation files with Lokalise.</div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x2705;</div>
+          <div class="card-title">lint-lokalise</div>
+        </div>
+        <div class="card-desc">Validates XML syntax inside JSON string values used for i18next translations. Scans all JSON files in the configured locales path and reports invalid XML.</div>
+        <div class="card-tags">
+          <span class="tag runtime">node24</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/lint-lokalise@master</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">&#x2B07;&#xFE0F;</div>
+          <div class="card-title">lokalise-download</div>
+        </div>
+        <div class="card-desc">Downloads translation files from Lokalise using the Lokalise CLI. Supports full configuration: format, bundle structure, plural format, indentation, sorting, and async download.</div>
+        <div class="card-tags">
+          <span class="tag composite">composite</span>
+        </div>
+        <div class="card-code">uses: OsomePteLtd/actions/packages/lokalise-download@master</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- ENVIRONMENTS -->
+  <div class="section" id="deployment">
+    <div class="section-title">Deployment Environments</div>
+    <div class="section-desc">How PR labels map to deployment environments across the org.</div>
+    <div class="table-wrap">
+      <table class="workflow-table">
+        <thead>
+          <tr>
+            <th>Label</th>
+            <th>Environment</th>
+            <th>Agent URL</th>
+            <th>Websome URL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code style="background:#1f2428;padding:1px 5px;border-radius:3px;font-size:12px;color:#e3b341;">none</code></td>
+            <td><strong>production</strong></td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><code style="background:#1f2428;padding:1px 5px;border-radius:3px;font-size:12px;color:#e3b341;">deployed to stage</code></td>
+            <td>stage</td>
+            <td>stage.agent.osome.club</td>
+            <td>stage.my.osome.club</td>
+          </tr>
+          <tr>
+            <td><code style="background:#1f2428;padding:1px 5px;border-radius:3px;font-size:12px;color:#e3b341;">deployed to test-1</code></td>
+            <td>test-1</td>
+            <td>test-1.agent.osome.club</td>
+            <td>test-1.my.osome.club</td>
+          </tr>
+          <tr>
+            <td><code style="background:#1f2428;padding:1px 5px;border-radius:3px;font-size:12px;color:#e3b341;">deployed to test-2</code></td>
+            <td>test-2</td>
+            <td>test-2.agent.osome.club</td>
+            <td>test-2.my.osome.club</td>
+          </tr>
+          <tr>
+            <td><code style="background:#1f2428;padding:1px 5px;border-radius:3px;font-size:12px;color:#e3b341;">deployed to test-3</code></td>
+            <td>test-3</td>
+            <td>test-3.agent.osome.club</td>
+            <td>test-3.my.osome.club</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>
+    Built from
+    <a href="https://github.com/OsomePteLtd/.github" target="_blank">OsomePteLtd/.github</a>
+    and
+    <a href="https://github.com/OsomePteLtd/actions" target="_blank">OsomePteLtd/actions</a>
+    &mdash; GitHub Pages by juanyanglim-dotcom
+  </p>
+</footer>
+
+</body>
+</html>
